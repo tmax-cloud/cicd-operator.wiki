@@ -6,14 +6,15 @@ metadata:
 spec:
   git:
     type: gitlab
-    repository: vingsu/cicd-test
+    apiUrl: http://172.22.11.16
+    repository: root/cicd-test
     token:
       valueFrom:
         secretKeyRef:
-          name: tmax-cloud-bot-token-demo
+          name: bot-token
           key: token
   secrets:
-    - name: tmax-hub
+    - name: hpcd-registry-asdasd
   workspaces:
     - name: s2i
       volumeClaimTemplate:
