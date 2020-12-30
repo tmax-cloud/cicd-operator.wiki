@@ -18,9 +18,9 @@ spec:
     - name: s2i
       volumeClaimTemplate:
         spec:
-          storageClassName: local-path
+          storageClassName: csi-cephfs-sc
           accessModes:
-            - ReadWriteOnce
+            - ReadWriteMany
           resources:
             requests:
               storage: 1Gi
