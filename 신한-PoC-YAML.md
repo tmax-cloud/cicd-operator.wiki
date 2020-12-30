@@ -1,3 +1,4 @@
+```yaml
 apiVersion: cicd.tmax.io/v1
 kind: IntegrationConfig
 metadata:
@@ -79,3 +80,4 @@ spec:
             - master
         after:
           - build-push-image
+```
