@@ -39,7 +39,7 @@ git push gitlab new-feat
 
 NAMESPACE=<네임스페이스>
 
-curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/01-registry.yaml | \
+curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/01-registry.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" \
 kubectl apply -f -
 ```
@@ -49,7 +49,7 @@ kubectl apply -f -
 
 NAMESPACE=<네임스페이스>
 
-curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/02-temp-registry.yaml | \
+curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/02-temp-registry.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
@@ -61,7 +61,7 @@ kubectl apply -f -
 NAMESPACE=<네임스페이스>
 TOKEN=<Step.2에서 생성한 Access token>
 
-curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/03-secret.yaml | \
+curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/03-secret.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 sed "s/\$TOKEN/$TOKEN/g" | \
 kubectl apply -f -
@@ -72,7 +72,7 @@ kubectl apply -f -
 # ImageSigner 및 ClusterRoleBinding 생성
 
 NAMESPACE=<네임스페이스>
-curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/04-signer.yaml | \
+curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/04-signer.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
@@ -83,7 +83,7 @@ kubectl apply -f -
 
 NAMESPACE=<네임스페이스>
 
-curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/05-role.yaml | \
+curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/05-role.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
@@ -99,7 +99,7 @@ TMP_REGISTRY_URL=<임시 레지스트리 URL : 노드IP:30505>
 APPROVAL_USER=<승인할 유저 이름 e.g., admin@tmax.co.kr>
 APPROVAL_EMAIL=<승인할 유저 메일 주소 e.g., sunghyun_kim3@tmax.co.kr>
 
-curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig.yaml | \
+curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 sed "s/\$GITLAB_URL/${GITLAB_URL//\//\\/}/g" | \
 sed "s/\$REGISTRY_URL/$REGISTRY_URL/g" | \
