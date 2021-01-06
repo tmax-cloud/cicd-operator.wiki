@@ -4,7 +4,7 @@
 ## Step.1 GitLab 생성
 https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gitlab 참조해 깃랩 인스턴스 생성
 
-## Step.2 GitLab 계정 및 계정 토큰 생성
+## Step.2 GitLab 계정 및 계정 토큰 생성 및 설정
 1. GitLab 생성 이후 최초 접속 시 `admin@example.com` 계정의 패스워드 설정
 2. `admin@example.com` 계정으로 로그인
 3. 계정 Setting > Access Tokens 접속 (`http://접속URL/profile/personal_access_tokens`)
@@ -13,6 +13,7 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
     - Expires at : 공백
     - Scopes : `api`
 5. 생성된 Token 값 복사 및 저장
+6. `http://접속URL/admin/application_settings/network` > `Outbound requests` > `Allow requests to the local network from web hooks and services` 체크 후 `Save Changes` 클릭
 
 ## Step.3 GitLab 레포지토리 생성
 1. 깃랩 메인 패이지 접속
