@@ -1,6 +1,17 @@
 # 신한 Poc CI/CD 시나리오 가이드
 > 아래 가이드는 하이퍼클라우드 레지스트리를 활용하는 예시로, 레지스트리 주소/Secret만 수정하면 Harbor를 활용하는 예시로도 활용 가능
 
+> **시나리오**  
+> 1. Merge Request가 만들어졌을 때 `mvn test`로 유닛 테스트
+> 2. Merge Request가 승인돼 머지됐을 때 아래 태스크 순차적 실행
+>   1. 빌드/배포 승인 요청 (Approval)
+>   2. S2I를 통한 이미지 빌드 및 임시 레지스트리로 푸쉬
+>   3. `ImageScanning` 기능을 이용한 이미지 스캐닝  
+>     (본 예시에서는 threshold 200으로 설정해 스캐닝 통과하도록 설정)
+>   4. 실제 타겟 레지스트리로 푸쉬
+>   5. `ImageSignRequest` 기능을 이용한 이미지 사이닝
+>   6. Terraform을 통한 Deployment/Service 생성
+
 ## Step.1 GitLab 생성
 https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gitlab 참조해 깃랩 인스턴스 생성
 
