@@ -40,7 +40,7 @@ git push gitlab new-feat
 NAMESPACE=<네임스페이스>
 
 curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/01-registry.yaml | \
-sed "s/\$NAMESPACE/$NAMESPACE/g" \
+sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
 
