@@ -95,7 +95,7 @@ kubectl apply -f -
 NAMESPACE=<네임스페이스>
 GITLAB_URL=<http://접속URL>
 REGISTRY_URL=<레지스트리 접속 URL>
-TMP_REGISTRY_URL=<임시 레지스트리 URL>
+TMP_REGISTRY_URL=<임시 레지스트리 URL : 노드IP:30505>
 APPROVAL_USER=<승인할 유저 이름 e.g., admin@tmax.co.kr>
 APPROVAL_EMAIL=<승인할 유저 메일 주소 e.g., sunghyun_kim3@tmax.co.kr>
 

@@ -22,7 +22,7 @@ spec:
     app: temp-registry
   ports:
     - port: 5000
-      nodePort: 30500
+      nodePort: 30505
 ---
 apiVersion: apps/v1
 kind: Deployment
