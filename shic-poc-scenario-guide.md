@@ -22,48 +22,76 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
 
 ## Step.4 Initial Commit 푸쉬
 ```bash
+# 예제 프로젝트 다운로드
 git clone https://github.com/sunghyunkim3/TomcatMavenApp ~/cicd-test
 cd ~/cicd-test
 git remote add gitlab http://접속URL/root/cicd-test
 git push gitlab master
 
+# Step.1에서 생성한 깃랩에 업로드
 git checkout -b new-feat --track origin/test
 git push gitlab new-feat
 ```
 
 ## Step.5 레지스트리 생성, 임시 레지스트리 생성
 ```bash
+# 레지스트리 생성
+
 NAMESPACE=<네임스페이스>
-01-registry.yaml
+
+curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/01-registry.yaml \
+sed "s/\$NAMESPACE/$NAMESPACE/g" \
+kubectl apply -f -
 ```
 
 ```bash
+# 임시 레지스트리 생성
+
 NAMESPACE=<네임스페이스>
-02-temp-registry.yaml
+
+curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/02-temp-registry.yaml \
+sed "s/\$NAMESPACE/$NAMESPACE/g" \
+kubectl apply -f -
 ```
 
 ## Step.6 Secret 생성
 ```bash
 # Git 시크릿 생성
+
 NAMESPACE=<네임스페이스>
 TOKEN=<Step.2에서 생성한 Access token>
-03-secret.yaml
+
+curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/03-secret.yaml \
+sed "s/\$NAMESPACE/$NAMESPACE/g" \
+sed "s/\$TOKEN/$TOKEN/g" \
+kubectl apply -f -
 ```
 
 ## Step.7 ImageSigner/권한 생성
 ```bash
+# ImageSigner 및 ClusterRoleBinding 생성
+
 NAMESPACE=<네임스페이스>
-04-signer.yaml
+curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/04-signer.yaml \
+sed "s/\$NAMESPACE/$NAMESPACE/g" \
+kubectl apply -f -
 ```
 
 ## Step.8 ServiceAccount/권한 생성
 ```bash
+# Pipeline 중 빌드된 이미지를 Deployment/Service로 배포하기 위한 ServiceAccount 및 Role/RoleBinding 생성
+
 NAMESPACE=<네임스페이스>
-05-role.yaml
+
+curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/05-role.yaml \
+sed "s/\$NAMESPACE/$NAMESPACE/g" \
+kubectl apply -f -
 ```
 
 ## Step.9 IntegrationConfig 생성
 ```bash
+# CI/CD 설정을 담는 IntegrationConfig 생성
+
 NAMESPACE=<네임스페이스>
 GITLAB_URL=<http://접속URL>
 REGISTRY_URL=<레지스트리 접속 URL>
@@ -71,18 +99,18 @@ TMP_REGISTRY_URL=<임시 레지스트리 URL>
 APPROVAL_USER=<승인할 유저 이름 e.g., admin@tmax.co.kr>
 APPROVAL_EMAIL=<승인할 유저 메일 주소 e.g., sunghyun_kim3@tmax.co.kr>
 
-sed -i "s/\$NAMESPACE/$NAMESPACE/g" 06-integrationconfig.yaml
-sed -i "s/\$GITLAB_URL/${GITLAB_URL//\//\\/}/g" 06-integrationconfig.yaml
-sed -i "s/\$REGISTRY_URL/$REGISTRY_URL/g" 06-integrationconfig.yaml
-sed -i "s/\$TMP_REGISTRY_URL/$TMP_REGISTRY_URL/g" 06-integrationconfig.yaml
-sed -i "s/\$APPROVAL_USER/$APPROVAL_USER/g" 06-integrationconfig.yaml
-sed -i "s/\$APPROVAL_EMAIL/$APPROVAL_EMAIL/g" 06-integrationconfig.yaml
-
-kubectl apply -f 06-integrationconfig.yaml
+curl https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig.yaml \
+sed "s/\$NAMESPACE/$NAMESPACE/g" \
+sed "s/\$GITLAB_URL/${GITLAB_URL//\//\\/}/g" \
+sed "s/\$REGISTRY_URL/$REGISTRY_URL/g" \
+sed "s/\$TMP_REGISTRY_URL/$TMP_REGISTRY_URL/g" \
+sed "s/\$APPROVAL_USER/$APPROVAL_USER/g" \
+sed "s/\$APPROVAL_EMAIL/$APPROVAL_EMAIL/g" \
+kubectl apply -f -
 ```
 
 ## Step.8 IntegrationConfig status 확인
-HyperCloud > CI/CD > IntegrationConfig
+HyperCloud > CI/CD > IntegrationConfig  
 `.status.conditions` 중 `Ready` 상태가 `TRUE`인지 확인
 
 ## Step.9 GitLab Webhook 등록 확인
@@ -100,7 +128,7 @@ HyperCloud > CI/CD > IntegrationConfig
 3. `test` 클릭해 job 진행 상황/로그 확인
 
 ## Step.12 MergeRequest Merge
-`http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/1` 접속해 `Merge` 클릭
+`http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/1` 접속해 `Merge` 클릭 (CI 태스크가 끝나지 않아도 `Merge Immediately` 클릭 시 머지 가능)
 
 ## Step.13 CI 태스크 실행 상태 확인
 1. `http://<깃랩 접속 URL>/root/cicd-test` 접속해 최신 커밋 클릭
@@ -112,22 +140,26 @@ HyperCloud > CI/CD > IntegrationConfig
 HyperCloud > CI/CD > 파이프라인 승인
 
 ## Step.15 Approval 요청 메일 확인
-Step.9에서 명시한 `APPROVAL_EMAIL` 주소에 메일 도착 확인
+Step.9에서 명시한 `APPROVAL_EMAIL` 주소에 승인 요청 메일 도착 확인
 
 ## Step.16 Approval 승인
 HyperCloud > CI/CD > 파이프라인 승인 > Action > 승인
 
-## Step.17 나머지 태스크 실행 확인
+## Step.17 Approval 결과 메일 확인
+Step.9에서 명시한 `APPROVAL_EMAIL` 주소에 승인 결과 메일 도착 확인
+
+## Step.18 나머지 태스크 실행 확인
 1. `http://<깃랩 접속 URL>/root/cicd-test` 접속해 최신 커밋 클릭
 2. `Pipeline #2 running for ####` 확인
 3. `#2` 클릭해 `s2i` `build-push-image` `scan` `sign` `deploy` 등 job 실행 확인
-4. job 클릭해 job 진행 상황/로그 확인
+4. job 클릭해 job 진행 상황/로그 확인  
+   (HyperCloud > CI/CD > PipelineRun 또는 HyperCloud > Workloads > Pod 에서도 확인 가능)
 
-## Step.18 이미지 사인/스캔 결과 확인
+## Step.19 이미지 사인/스캔 결과 확인
 - 이미지 스캔 : Kibana 접속해  로그 확인
 - 이미지 사인 : HyperCloud > Image > Registry > Repository 확인
 
-## Step.19 Deployment 생성 확인
+## Step.20 Deployment 생성 확인
 HyperCloud > Workload > Deployment 중 `cicd-test` 확인
 HyperCloud > Network > Service 중 `cicd-test`의 NodePort 확인
 브라우저로 접속해 동작 확인 (e.g., `http://노드IP:NodePort/TomcatMavenApp-2.0/`)
