@@ -1,0 +1,32 @@
+apiVersion: tmax.io/v1
+kind: Registry
+metadata:
+  name: cicd-test
+  namespace: $NAMESPACE
+spec:
+  description: test
+  image: registry:2.7.1
+  loginId: tmax
+  loginPassword: tmax123
+  notary:
+    enabled: true
+    persistentVolumeClaim:
+      create:
+        accessModes:
+          - ReadWriteOnce
+        deleteWithPvc: true
+        storageClassName: csi-cephfs-sc
+        storageSize: 10Gi
+        volumeMode: Filesystem
+    serviceType: LoadBalancer
+  persistentVolumeClaim:
+    create:
+      accessModes:
+        - ReadWriteOnce
+      deleteWithPvc: true
+      storageClassName: csi-cephfs-sc
+      storageSize: 10Gi
+      volumeMode: Filesystem
+    mountPath: /var/lib/registry
+  service:
+    serviceType: LoadBalancer

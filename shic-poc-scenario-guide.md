@@ -1,0 +1,133 @@
+# 신한 Poc CI/CD 시나리오 가이드
+> 아래 가이드는 하이퍼클라우드 레지스트리를 활용하는 예시로, 레지스트리 주소/Secret만 수정하면 Harbor를 활용하는 예시로도 활용 가능
+
+## Step.1 GitLab 생성
+https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gitlab 참조해 깃랩 인스턴스 생성
+
+## Step.2 GitLab 계정 및 계정 토큰 생성
+1. GitLab 생성 이후 최초 접속 시 `admin@example.com` 계정의 패스워드 설정
+2. `admin@example.com` 계정으로 로그인
+3. 계정 Setting > Access Tokens 접속 (`http://접속URL/profile/personal_access_tokens`)
+4. 아래 값 입력 후 `Create personal access token` 클릭
+    - Name : 아무 값
+    - Expires at : 공백
+    - Scopes : `api`
+5. 생성된 Token 값 복사 및 저장
+
+## Step.3 GitLab 레포지토리 생성
+1. 깃랩 메인 패이지 접속
+2. `New project` 클릭
+3. 아래 값 입력 후 `Create project` 클릭
+    - Project name : cicd-test
+
+## Step.4 Initial Commit 푸쉬
+```bash
+git clone https://github.com/sunghyunkim3/TomcatMavenApp ~/cicd-test
+cd ~/cicd-test
+git remote add gitlab http://접속URL/root/cicd-test
+git push gitlab master
+
+git checkout -b new-feat --track origin/test
+git push gitlab new-feat
+```
+
+## Step.5 레지스트리 생성, 임시 레지스트리 생성
+```bash
+NAMESPACE=<네임스페이스>
+01-registry.yaml
+```
+
+```bash
+NAMESPACE=<네임스페이스>
+02-temp-registry.yaml
+```
+
+## Step.6 Secret 생성
+```bash
+# Git 시크릿 생성
+NAMESPACE=<네임스페이스>
+TOKEN=<Step.2에서 생성한 Access token>
+03-secret.yaml
+```
+
+## Step.7 ImageSigner/권한 생성
+```bash
+NAMESPACE=<네임스페이스>
+04-signer.yaml
+```
+
+## Step.8 ServiceAccount/권한 생성
+```bash
+NAMESPACE=<네임스페이스>
+05-role.yaml
+```
+
+## Step.9 IntegrationConfig 생성
+```bash
+NAMESPACE=<네임스페이스>
+GITLAB_URL=<http://접속URL>
+REGISTRY_URL=<레지스트리 접속 URL>
+TMP_REGISTRY_URL=<임시 레지스트리 URL>
+APPROVAL_USER=<승인할 유저 이름 e.g., admin@tmax.co.kr>
+APPROVAL_EMAIL=<승인할 유저 메일 주소 e.g., sunghyun_kim3@tmax.co.kr>
+
+sed -i "s/\$NAMESPACE/$NAMESPACE/g" 06-integrationconfig.yaml
+sed -i "s/\$GITLAB_URL/${GITLAB_URL//\//\\/}/g" 06-integrationconfig.yaml
+sed -i "s/\$REGISTRY_URL/$REGISTRY_URL/g" 06-integrationconfig.yaml
+sed -i "s/\$TMP_REGISTRY_URL/$TMP_REGISTRY_URL/g" 06-integrationconfig.yaml
+sed -i "s/\$APPROVAL_USER/$APPROVAL_USER/g" 06-integrationconfig.yaml
+sed -i "s/\$APPROVAL_EMAIL/$APPROVAL_EMAIL/g" 06-integrationconfig.yaml
+
+kubectl apply -f 06-integrationconfig.yaml
+```
+
+## Step.8 IntegrationConfig status 확인
+HyperCloud > CI/CD > IntegrationConfig
+`.status.conditions` 중 `Ready` 상태가 `TRUE`인지 확인
+
+## Step.9 GitLab Webhook 등록 확인
+`http://<깃랩 접속 URL>/root/cicd-test/hooks` 접속해 하단 `Project Hooks`에 웹훅이 등록되었는지 확인
+
+## Step.10 MergeRequest 생성
+1. `http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/new` 접속해 아래 값 입력 후 `Compare branches and continue` 클릭
+    - Source branch : `new-feat`
+    - Target branch : `master`
+2. `Submit merge request` 클릭
+
+## Step.11 CI 태스크 실행 상태 확인
+1. `http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/1` 접속해 `Pipeline #1 running for ####` 확인
+2. `#1` 클릭해 `test`라는 이름의 job 실행 확인
+3. `test` 클릭해 job 진행 상황/로그 확인
+
+## Step.12 MergeRequest Merge
+`http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/1` 접속해 `Merge` 클릭
+
+## Step.13 CI 태스크 실행 상태 확인
+1. `http://<깃랩 접속 URL>/root/cicd-test` 접속해 최신 커밋 클릭
+2. `Pipeline #2 running for ####` 확인
+3. `#2` 클릭해 `approval` job 실행 확인
+4. job 클릭해 job 진행 상황/로그 확인
+
+## Step.14 Approval 생성 확인
+HyperCloud > CI/CD > 파이프라인 승인
+
+## Step.15 Approval 요청 메일 확인
+Step.9에서 명시한 `APPROVAL_EMAIL` 주소에 메일 도착 확인
+
+## Step.16 Approval 승인
+HyperCloud > CI/CD > 파이프라인 승인 > Action > 승인
+
+## Step.17 나머지 태스크 실행 확인
+1. `http://<깃랩 접속 URL>/root/cicd-test` 접속해 최신 커밋 클릭
+2. `Pipeline #2 running for ####` 확인
+3. `#2` 클릭해 `s2i` `build-push-image` `scan` `sign` `deploy` 등 job 실행 확인
+4. job 클릭해 job 진행 상황/로그 확인
+
+## Step.18 이미지 사인/스캔 결과 확인
+- 이미지 스캔 : Kibana 접속해  로그 확인
+- 이미지 사인 : HyperCloud > Image > Registry > Repository 확인
+
+## Step.19 Deployment 생성 확인
+HyperCloud > Workload > Deployment 중 `cicd-test` 확인
+HyperCloud > Network > Service 중 `cicd-test`의 NodePort 확인
+브라우저로 접속해 동작 확인 (e.g., `http://노드IP:NodePort/TomcatMavenApp-2.0/`)

@@ -1,0 +1,24 @@
+apiVersion: tmax.io/v1
+kind: ImageSigner
+metadata:
+  name: cicd-test
+spec:
+  description: cicd test
+  email: email
+  name: test
+  owner: admin
+  phone: 010-
+  team: ck1-2
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cicd-test-signer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cicd-test-signer-key-role
+subjects:
+  - kind: ServiceAccount
+    name: cicd-test-sa
+    namespace: $NAMESPACE
