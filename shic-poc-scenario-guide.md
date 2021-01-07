@@ -12,10 +12,13 @@
 >   5. `ImageSignRequest` 기능을 이용한 이미지 사이닝
 >   6. Terraform을 통한 Deployment/Service 생성
 
-## Step.1 GitLab 생성
+## 사전 작업
+사전 작업은 깃랩 생성, 레지스트리 생성, Signer 생성 등을 수행함
+
+### Step.1 GitLab 생성
 https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gitlab 참조해 깃랩 인스턴스 생성
 
-## Step.2 GitLab 계정 및 계정 토큰 생성 및 설정
+### Step.2 GitLab 계정 및 계정 토큰 생성 및 설정
 1. GitLab 생성 이후 최초 접속 시 `admin@example.com` 계정의 패스워드 설정
 2. `admin@example.com` 계정으로 로그인
 3. 계정 Setting > Access Tokens 접속 (`http://접속URL/profile/personal_access_tokens`)
@@ -26,13 +29,13 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
 5. 생성된 Token 값 복사 및 저장
 6. `http://접속URL/admin/application_settings/network` > `Outbound requests` > `Allow requests to the local network from web hooks and services` 체크 후 `Save Changes` 클릭
 
-## Step.3 GitLab 레포지토리 생성
+### Step.3 GitLab 레포지토리 생성
 1. 깃랩 메인 패이지 접속
 2. `New project` 클릭
 3. 아래 값 입력 후 `Create project` 클릭
     - Project name : cicd-test
 
-## Step.4 Initial Commit 푸쉬
+### Step.4 Initial Commit 푸쉬
 ```bash
 # 예제 프로젝트 다운로드
 git clone https://github.com/sunghyunkim3/TomcatMavenApp ~/cicd-test
@@ -45,7 +48,7 @@ git checkout -b new-feat --track origin/test
 git push gitlab new-feat
 ```
 
-## Step.5 레지스트리 생성, 임시 레지스트리 생성
+### Step.5 레지스트리 생성, 임시 레지스트리 생성
 ```bash
 # 레지스트리 생성
 
@@ -66,7 +69,7 @@ sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
 
-## Step.6 Secret 생성
+### Step.6 Secret 생성
 ```bash
 # Git 시크릿 생성
 
@@ -79,7 +82,7 @@ sed "s/\$TOKEN/$TOKEN/g" | \
 kubectl apply -f -
 ```
 
-## Step.7 ImageSigner/권한 생성
+### Step.7 ImageSigner/권한 생성
 ```bash
 # ImageSigner 및 ClusterRoleBinding 생성
 
@@ -89,7 +92,7 @@ sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
 
-## Step.8 ServiceAccount/권한 생성
+### Step.8 ServiceAccount/권한 생성
 ```bash
 # Pipeline 중 빌드된 이미지를 Deployment/Service로 배포하기 위한 ServiceAccount 및 Role/RoleBinding 생성
 
@@ -100,7 +103,10 @@ sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
 
-## Step.9 IntegrationConfig 생성
+## 본 시나리오
+본 시나리오에서는 `IntegrationConfig`를 생성해 깃 레포지토리에 CI/CD를 설정하고 실제 CI/CD가 진행됨을 보임
+
+### Step.1 IntegrationConfig 생성
 ```bash
 # CI/CD 설정을 담는 IntegrationConfig 생성
 
@@ -121,57 +127,48 @@ sed "s/\$APPROVAL_EMAIL/$APPROVAL_EMAIL/g" | \
 kubectl apply -f -
 ```
 
-## Step.8 IntegrationConfig status 확인
-HyperCloud > CI/CD > IntegrationConfig  
-`.status.conditions` 중 `Ready` 상태가 `TRUE`인지 확인
+### Step.2 IntegrationConfig Ready 확인
+- HyperCloud > CI/CD > IntegrationConfig 중 `cicd-test`의 `.status.conditions` 중 `Ready` 상태가 `TRUE`인지 확인
+- `http://<깃랩 접속 URL>/root/cicd-test/hooks` 접속해 하단 `Project Hooks`에 웹훅이 등록되었는지 확인
 
-## Step.9 GitLab Webhook 등록 확인
-`http://<깃랩 접속 URL>/root/cicd-test/hooks` 접속해 하단 `Project Hooks`에 웹훅이 등록되었는지 확인
-
-## Step.10 MergeRequest 생성
+### Step.3 MergeRequest 생성
 1. `http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/new` 접속해 아래 값 입력 후 `Compare branches and continue` 클릭
     - Source branch : `new-feat`
     - Target branch : `master`
-2. `Submit merge request` 클릭
+2. `Delete source branch when merge request is accepted.`체크 해제 후 `Submit merge request` 클릭
 
-## Step.11 CI 태스크 실행 상태 확인
+### Step.4 CI 태스크 실행 상태 확인
 1. `http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/1` 접속해 `Pipeline #1 running for ####` 확인
 2. `#1` 클릭해 `test`라는 이름의 job 실행 확인
 3. `test` 클릭해 job 진행 상황/로그 확인
 
-## Step.12 MergeRequest Merge
+### Step.5 MergeRequest Merge
 `http://<깃랩 접속 URL>/root/cicd-test/-/merge_requests/1` 접속해 `Merge` 클릭 (CI 태스크가 끝나지 않아도 `Merge Immediately` 클릭 시 머지 가능)
 
-## Step.13 CI 태스크 실행 상태 확인
+### Step.6 CI 태스크 실행 상태 확인
 1. `http://<깃랩 접속 URL>/root/cicd-test` 접속해 최신 커밋 클릭
 2. `Pipeline #2 running for ####` 확인
 3. `#2` 클릭해 `approval` job 실행 확인
 4. job 클릭해 job 진행 상황/로그 확인
 
-## Step.14 Approval 생성 확인
-HyperCloud > CI/CD > 파이프라인 승인
+### Step.7 승인
+1. HyperCloud > CI/CD > 파이프라인 승인에 새로운 `Approval` 생성 확인
+2. Step.1에서 명시한 `APPROVAL_EMAIL` 주소에 승인 요청 메일 도착 확인
+3. HyperCloud > CI/CD > 파이프라인 승인 > Action > 승인
+4. Step.1에서 명시한 `APPROVAL_EMAIL` 주소에 승인 결과 메일 도착 확인
 
-## Step.15 Approval 요청 메일 확인
-Step.9에서 명시한 `APPROVAL_EMAIL` 주소에 승인 요청 메일 도착 확인
-
-## Step.16 Approval 승인
-HyperCloud > CI/CD > 파이프라인 승인 > Action > 승인
-
-## Step.17 Approval 결과 메일 확인
-Step.9에서 명시한 `APPROVAL_EMAIL` 주소에 승인 결과 메일 도착 확인
-
-## Step.18 나머지 태스크 실행 확인
+### Step.8 나머지 태스크 실행 확인
 1. `http://<깃랩 접속 URL>/root/cicd-test` 접속해 최신 커밋 클릭
 2. `Pipeline #2 running for ####` 확인
 3. `#2` 클릭해 `s2i` `build-push-image` `scan` `sign` `deploy` 등 job 실행 확인
 4. job 클릭해 job 진행 상황/로그 확인  
    (HyperCloud > CI/CD > PipelineRun 또는 HyperCloud > Workloads > Pod 에서도 확인 가능)
 
-## Step.19 이미지 사인/스캔 결과 확인
+### Step.9 이미지 사인/스캔 결과 확인
 - 이미지 스캔 : Kibana 접속해  로그 확인
 - 이미지 사인 : HyperCloud > Image > Registry > Repository 확인
 
-## Step.20 Deployment 생성 확인
-HyperCloud > Workload > Deployment 중 `cicd-test` 확인
-HyperCloud > Network > Service 중 `cicd-test`의 NodePort 확인
-브라우저로 접속해 동작 확인 (e.g., `http://노드IP:NodePort/TomcatMavenApp-2.0/`)
+### Step.10 Deployment 생성 확인
+- HyperCloud > Workload > Deployment 중 `cicd-test` 확인
+- HyperCloud > Network > Service 중 `cicd-test`의 NodePort 확인
+- 브라우저로 접속해 동작 확인 (e.g., `http://노드IP:NodePort/TomcatMavenApp-2.0/`)
