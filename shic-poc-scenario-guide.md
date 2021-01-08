@@ -45,7 +45,7 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
 # 예제 프로젝트 다운로드
 git clone https://github.com/sunghyunkim3/TomcatMavenApp ~/cicd-test
 cd ~/cicd-test
-git remote add gitlab http://접속URL/root/cicd-test
+git remote add gitlab http://접속URL/root/cicd-test.git
 
 # Step.1에서 생성한 깃랩에 업로드
 git push gitlab master -f
