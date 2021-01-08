@@ -41,7 +41,7 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
 git clone https://github.com/sunghyunkim3/TomcatMavenApp ~/cicd-test
 cd ~/cicd-test
 git remote add gitlab http://접속URL/root/cicd-test
-git push gitlab master
+git push gitlab master -f
 
 # Step.1에서 생성한 깃랩에 업로드
 git checkout -b new-feat --track origin/test
@@ -102,6 +102,9 @@ curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/05
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
+
+### Step.9 CI/CD Operator 설치
+https://github.com/tmax-cloud/cicd-operator/blob/master/docs/installation.md 참조해 설치/email 설정
 
 ## 본 시나리오
 본 시나리오에서는 `IntegrationConfig`를 생성해 깃 레포지토리에 CI/CD를 설정하고 실제 CI/CD가 진행됨을 보임
@@ -172,3 +175,9 @@ kubectl apply -f -
 - HyperCloud > Workload > Deployment 중 `cicd-test` 확인
 - HyperCloud > Network > Service 중 `cicd-test`의 NodePort 확인
 - 브라우저로 접속해 동작 확인 (e.g., `http://노드IP:NodePort/TomcatMavenApp-2.0/`)
+
+## 원상 복구
+본 시나리오 실행 이후 다시 실행하고 싶은 경우 아래 Step 수행
+
+### Step.1 Git 원상 복구
+[사전작업 Step.4](#step4-initial-commit-푸쉬) 다시 실행 (`git push gitlab master -f`만 실행해도 됨)
