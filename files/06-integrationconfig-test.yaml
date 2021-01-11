@@ -105,7 +105,7 @@ spec:
 
           rm -rf /var/lib/containers/
           mkdir -p $(workspaces.cache.path)/containers
-          ln -s $(workspaces.cache.path)/containers /var/lib/containers/
+          ln -s $(workspaces.cache.path)/containers /var/lib/containers
 
           buildah bud --format docker --storage-driver=vfs -f ./Dockerfile.gen -t $IMAGE_URL -v $(workspaces.cache.path)/.m2/repository:/home/jboss/.m2/repository:rw .
           buildah push --storage-driver=vfs $IMAGE_URL docker://$TMP_REGISTRY_URL/test:test
@@ -148,7 +148,7 @@ spec:
 
           rm -rf /var/lib/containers/
           mkdir -p $(workspaces.cache.path)/containers
-          ln -s $(workspaces.cache.path)/containers /var/lib/containers/
+          ln -s $(workspaces.cache.path)/containers /var/lib/containers
 
           buildah pull --storage-driver=vfs docker://$TMP_REGISTRY_URL/test:test
           buildah push --storage-driver=vfs $TMP_REGISTRY_URL/test:test docker://$IMAGE_URL
