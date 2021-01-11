@@ -187,3 +187,6 @@ kubectl apply -f -
 
 ### Step.1 Git 원상 복구
 [사전작업 Step.4](#step4-initial-commit-푸쉬) 다시 실행 (`git push gitlab master -f`만 실행해도 됨)
+
+### Step2. GitLab Commit Pipeline 삭제
+`http://<GitLab URL>/root/cicd-test/pipelines` 접속해 모든 Pipeline Delete
