@@ -200,7 +200,7 @@ objects:
             resource "kubernetes_deployment" "cicd-test" {
               metadata {
                 name = "cicd-test"
-                namespace = "$NAMESPACE"
+                namespace = file("/var/run/secrets/kubernetes.io/serviceaccount/namespace")
                 labels = {
                   app = "cicd-test"
                 }
@@ -237,7 +237,7 @@ objects:
             resource "kubernetes_service" "cicd-test" {
               metadata {
                 name = "cicd-test"
-                namespace = "$NAMESPACE"
+                namespace = file("/var/run/secrets/kubernetes.io/serviceaccount/namespace")
                 labels = {
                   test = "cicd-test"
                 }
