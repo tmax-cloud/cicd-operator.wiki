@@ -166,6 +166,7 @@ spec:
           resource "kubernetes_deployment" "cicd-test" {
             metadata {
               name = "cicd-test"
+              namespace = "$NAMESPACE"
               labels = {
                 app = "cicd-test"
               }
@@ -202,6 +203,7 @@ spec:
           resource "kubernetes_service" "cicd-test" {
             metadata {
               name = "cicd-test"
+              namespace = "$NAMESPACE"
               labels = {
                 test = "cicd-test"
               }
