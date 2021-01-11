@@ -71,7 +71,7 @@ spec:
 
           /cicd-util update-image-url
 
-          cat 'MAVEN_ARGS_APPEND="-Dmaven.repo.local=/home/jboss/.m2"' >> /tmp/env.env
+          echo 'MAVEN_ARGS_APPEND="-Dmaven.repo.local=/home/jboss/.m2"' >> /tmp/env.env
 
           /usr/local/bin/s2i --clearCache --loglevel=0 \
           build . tmaxcloudck/s2i-wildfly:latest \
