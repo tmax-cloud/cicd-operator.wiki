@@ -126,7 +126,7 @@ spec:
           /cicd-util scan-image
         env:
           - name: THRESHOLD
-            value: "200"
+            value: "400"
         when:
           branch:
             - master
