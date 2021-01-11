@@ -1,0 +1,20 @@
+apiVersion: tmax.io/v1
+kind: TemplateInstance
+metadata:
+  name: cicd-poc-instance
+  namespace: $NAMESPACE
+spec:
+  clustertemplate:
+    metadata:
+      name: cicd-poc-template
+    parameters:
+    - name: GITLAB_URL
+      value: $GITLAB_URL
+    - name: REGISTRY_URL
+      value: $REGISTRY_URL
+    - name: TMP_REGISTRY_URL
+      value: $TMP_REGISTRY_URL
+    - name: APPROVAL_USER
+      value: $APPROVAL_USER
+    - name: APPROVAL_EMAIL
+      value: $APPROVAL_EMAIL

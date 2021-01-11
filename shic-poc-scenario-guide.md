@@ -116,6 +116,7 @@ https://github.com/tmax-cloud/cicd-operator/blob/master/docs/installation.md 참
 본 시나리오에서는 `IntegrationConfig`를 생성해 깃 레포지토리에 CI/CD를 설정하고 실제 CI/CD가 진행됨을 보임
 
 ### Step.1 IntegrationConfig 생성
+* CLI로 생성하는 법
 ```bash
 # CI/CD 설정을 담는 IntegrationConfig 생성
 
@@ -135,6 +136,35 @@ sed "s/\$APPROVAL_USER/$APPROVAL_USER/g" | \
 sed "s/\$APPROVAL_EMAIL/$APPROVAL_EMAIL/g" | \
 kubectl apply -f -
 ```
+
+* UI로 생성하는 법
+1. `ClusterTemplate` 생성
+   ```bash
+   kubectl apply -f https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig-template.yaml
+   ```
+2. `TemplateInstance` 생성
+   ```yaml
+   apiVersion: tmax.io/v1
+   kind: TemplateInstance
+   metadata:
+      name: cicd-poc-instance
+      namespace: <네임스페이스>
+   spec:
+      clustertemplate:
+         metadata:
+            name: cicd-poc-template
+      parameters:
+      - name: GITLAB_URL
+        value: <http://접속URL>
+      - name: REGISTRY_URL
+        value: <레지스트리 접속 URL>
+      - name: TMP_REGISTRY_URL
+        value: <임시 레지스트리 URL - 노드IP:30505>
+      - name: APPROVAL_USER
+        value: <승인할 유저 이름 e.g., admin@tmax.co.kr>
+      - name: APPROVAL_EMAIL
+        value: <승인할 유저 메일 주소 e.g., sunghyun_kim3@tmax.co.kr>
+   ```
 
 ### Step.2 IntegrationConfig Ready 확인
 - HyperCloud > CI/CD > IntegrationConfig 중 `cicd-test`의 `.status.conditions` 중 `Ready` 상태가 `TRUE`인지 확인
