@@ -75,7 +75,7 @@ spec:
           echo 'MAVEN_ARGS_APPEND=-Dmaven.repo.local=/home/jboss/.m2' >> /tmp/env.env
 
           /usr/local/bin/s2i --clearCache --loglevel=0 \
-          build . tmaxcloudck/s2i-wildfly:latest \
+          build . tmaxcloudck/s2i-tomcat:latest \
           -E /tmp/env.env \
           --as-dockerfile $(workspaces.s2i.path)/gen-source/Dockerfile.gen
         env:
