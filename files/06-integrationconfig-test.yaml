@@ -65,6 +65,7 @@ spec:
             - master
       - name: s2i
         image: tmaxcloudck/cicd-util:1.2.1
+        imagePullPolicy: Always
         script: |
           #!/bin/sh
           set -ex
