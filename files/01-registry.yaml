@@ -18,7 +18,7 @@ spec:
         storageClassName: csi-cephfs-sc
         storageSize: 10Gi
         volumeMode: Filesystem
-    serviceType: LoadBalancer
+    serviceType: Ingress
   persistentVolumeClaim:
     create:
       accessModes:
@@ -29,4 +29,4 @@ spec:
       volumeMode: Filesystem
     mountPath: /var/lib/registry
   service:
-    serviceType: LoadBalancer
+    serviceType: Ingress
