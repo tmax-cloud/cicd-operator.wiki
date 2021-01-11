@@ -40,7 +40,7 @@ spec:
               storage: 1Gi
     - name: cache
       persistentVolumeClaim:
-        claimName: cache
+        claimName: cicd-test-cache
   jobs:
     preSubmit:
       - name: unit-test
