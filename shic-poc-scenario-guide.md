@@ -39,6 +39,7 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
 2. `New project` 클릭
 3. 아래 값 입력 후 `Create project` 클릭
     - Project name : cicd-test
+4. `http://접속URL/root/cicd-test/-/settings/repository` 접속해 `Protected Branchs`의 `master`브랜치 `Unprotect` 버튼 클릭
 
 ### Step.4 Initial Commit 푸쉬
 ```bash
