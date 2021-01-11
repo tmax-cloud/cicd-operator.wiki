@@ -7,7 +7,7 @@ rules:
   - apiGroups:
       - tmax.io
     resources:
-      - imagescannings
+      - imagescanrequests
       - imagesignrequests
     verbs:
       - create
