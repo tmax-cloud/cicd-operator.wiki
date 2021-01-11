@@ -190,3 +190,7 @@ kubectl apply -f -
 
 ### Step2. GitLab Commit Pipeline 삭제
 `http://<GitLab URL>/root/cicd-test/pipelines` 접속해 모든 Pipeline Delete
+
+### Step.3 Deployment/Service 삭제
+- HyperCloud > Workload > Deployment 중 `cicd-test` 삭제
+- HyperCloud > Network > Service 중 `cicd-test`삭제
