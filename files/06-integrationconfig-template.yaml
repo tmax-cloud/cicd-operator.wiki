@@ -246,6 +246,7 @@ objects:
                   spec {
                     container {
                       image = "$IMAGE_URL"
+                      image_pull_policy = "Always"
                       name  = "cicd-test"
                     }
                     image_pull_secrets {
