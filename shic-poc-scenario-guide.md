@@ -39,10 +39,10 @@ https://github.com/tmax-cloud/hypercloud-operator/tree/master/_catalog_museum/gi
 2. `New project` 클릭
 3. 아래 값 입력 후 `Create project` 클릭
     - Project name : cicd-test
-4. `http://접속URL/root/cicd-test/-/settings/repository` 접속해 `Protected Branchs`의 `master`브랜치 `Unprotect` 버튼 클릭
-5. `http://접속URL/root/cicd-test/-/settings/ci_cd#autodevops-settings` 접속해 `Autho DevOps`의 `Default to Autho DevOps pipeline` 체크 해제 후 `Save Changes` 버튼 클릭
+4. `http://접속URL/root/cicd-test/-/settings/ci_cd#autodevops-settings` 접속해 `Autho DevOps`의 `Default to Autho DevOps pipeline` 체크 해제 후 `Save Changes` 버튼 클릭
 
 ### Step.4 Initial Commit 푸쉬
+1. Git push
 ```bash
 # 예제 프로젝트 다운로드
 git clone https://github.com/sunghyunkim3/TomcatMavenApp ~/cicd-test
@@ -54,6 +54,7 @@ git push gitlab master -f
 git checkout -b new-feat --track origin/test
 git push gitlab new-feat
 ```
+2. `http://접속URL/root/cicd-test/-/settings/repository` 접속해 `Protected Branchs`의 `master`브랜치 `Unprotect` 버튼 클릭
 
 ### Step.5 레지스트리 생성, 임시 레지스트리 생성
 ```bash
