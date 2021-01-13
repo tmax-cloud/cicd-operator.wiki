@@ -18,6 +18,8 @@
 - [원상 복구](#원상-복구)
 
 ## 사전 작업
+> HCDC PoC 환경에는 `poc-cicd` 네임스페이스에 사전작업 돼있음
+
 사전 작업은 깃랩 생성, 레지스트리 생성, Signer 생성 등을 수행함
 
 ### Step.1 GitLab 생성
@@ -217,12 +219,21 @@ kubectl apply -f -
 ## 원상 복구
 본 시나리오 실행 이후 다시 실행하고 싶은 경우 아래 Step 수행
 
-### Step.1 Git 원상 복구
+### Step.1 IntegrationConfig 삭제
+1. 템플릿 인스턴스 삭제
+```bash
+NAMESPACE=<네임스페이스>
+kubectl -n $NAMESPACE delete templateinstance cicd-poc-instance
+```
+2. IntegrationConfig 삭제 확인
+3. PVC 삭제 확인
+
+### Step.2 Git 원상 복구
 [사전작업 Step.4](#step4-initial-commit-푸쉬) 다시 실행 (`git push gitlab master -f`만 실행해도 됨)
 
-### Step2. GitLab Commit Pipeline 삭제
+### Step3. GitLab Commit Pipeline 삭제
 `http://<GitLab URL>/root/cicd-test/pipelines` 접속해 모든 Pipeline Delete
 
-### Step.3 Deployment/Service 삭제
+### Step.4 Deployment/Service 삭제
 - HyperCloud > Workload > Deployment 중 `cicd-test` 삭제
 - HyperCloud > Network > Service 중 `cicd-test`삭제
