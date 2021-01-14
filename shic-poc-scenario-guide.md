@@ -220,7 +220,8 @@ kubectl apply -f -
 본 시나리오 실행 이후 다시 실행하고 싶은 경우 아래 Step 수행
 
 ### Step.1 IntegrationConfig 삭제
-1. 템플릿 인스턴스 삭제
+1. 템플릿 인스턴스 삭제  
+**(캐싱된 메이븐 패키지들을 유지하고 싶다면 이 스텝 및 본 시나리오 Step.1 스킵)**
 ```bash
 NAMESPACE=<네임스페이스>
 kubectl -n $NAMESPACE delete templateinstance cicd-poc-instance
