@@ -7,7 +7,7 @@
 >   1. 빌드/배포 승인 요청 (Approval)
 >   2. S2I를 통한 이미지 빌드 및 임시 레지스트리로 푸쉬
 >   3. `ImageScanning` 기능을 이용한 이미지 스캐닝  
->     (본 예시에서는 threshold 200으로 설정해 스캐닝 통과하도록 설정)
+>     (본 예시에서는 threshold 400으로 설정해 스캐닝 통과하도록 설정)
 >   4. 실제 타겟 레지스트리로 푸쉬
 >   5. `ImageSignRequest` 기능을 이용한 이미지 사이닝
 >   6. Terraform을 통한 Deployment/Service 생성
