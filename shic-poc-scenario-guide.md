@@ -120,28 +120,6 @@ https://github.com/tmax-cloud/cicd-operator/blob/master/docs/installation.md 참
 본 시나리오에서는 `IntegrationConfig`를 생성해 깃 레포지토리에 CI/CD를 설정하고 실제 CI/CD가 진행됨을 보임
 
 ### Step.1 IntegrationConfig 생성
-* CLI로 생성하는 법
-```bash
-# CI/CD 설정을 담는 IntegrationConfig 생성
-
-NAMESPACE=<네임스페이스>
-GITLAB_URL=<http://접속URL>
-REGISTRY_URL=<레지스트리 접속 URL>
-TMP_REGISTRY_URL=<임시 레지스트리 URL : 노드IP:30505>
-APPROVAL_USER=<승인할 유저 이름 e.g., admin@tmax.co.kr>
-APPROVAL_EMAIL=<승인할 유저 메일 주소 e.g., sunghyun_kim3@tmax.co.kr>
-
-curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig.yaml | \
-sed "s/\$NAMESPACE/$NAMESPACE/g" | \
-sed "s/\$GITLAB_URL/${GITLAB_URL//\//\\/}/g" | \
-sed "s/\$REGISTRY_URL/$REGISTRY_URL/g" | \
-sed "s/\$TMP_REGISTRY_URL/$TMP_REGISTRY_URL/g" | \
-sed "s/\$APPROVAL_USER/$APPROVAL_USER/g" | \
-sed "s/\$APPROVAL_EMAIL/$APPROVAL_EMAIL/g" | \
-kubectl apply -f -
-```
-
-* UI로 생성하는 법
 1. `ClusterTemplate` 생성
    ```bash
    kubectl apply -f https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig-template.yaml
@@ -163,7 +141,7 @@ kubectl apply -f -
       - name: REGISTRY_URL
         value: <레지스트리 접속 URL>
       - name: TMP_REGISTRY_URL
-        value: <임시 레지스트리 URL - 노드IP:30505>
+        value: <임시 레지스트리 URL>
       - name: APPROVAL_USER
         value: <승인할 유저 이름 e.g., admin@tmax.co.kr>
       - name: APPROVAL_EMAIL
