@@ -156,6 +156,8 @@ objects:
           env:
             - name: THRESHOLD
               value: "400"
+            - name: CRED_SECRET
+              value: hpcd-registry-cicd-test-tmp
           when:
             branch:
               - master
