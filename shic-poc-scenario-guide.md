@@ -59,9 +59,8 @@ git push gitlab new-feat
 2. `http://접속URL/root/cicd-test/-/settings/repository` 접속해 `Protected Branchs`의 `master`브랜치 `Unprotect` 버튼 클릭
 
 ### Step.5 레지스트리 생성, 임시 레지스트리 생성
+1. 타겟 레지스트리 생성
 ```bash
-# 레지스트리 생성
-
 NAMESPACE=<네임스페이스>
 
 curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/01-registry.yaml | \
@@ -69,14 +68,37 @@ sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
 ```
 
+2. 임시 레지스트리 생성
 ```bash
-# 임시 레지스트리 생성
 
 NAMESPACE=<네임스페이스>
 
 curl -s https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/02-temp-registry.yaml | \
 sed "s/\$NAMESPACE/$NAMESPACE/g" | \
 kubectl apply -f -
+```
+
+3. 레지스트리 .dockerconfigjson 통합
+```bash
+NAMESPACE=<네임스페이스>
+TARGET_REG_URL=<타겟 레지스트리 URL>
+TEMP_REG_URL=<임시 레지스트리 URL>
+
+TARGET_CRED=$(kubectl -n $NAMESPACE get secret hpcd-registry-cicd-test -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | sed -n 's/.*"auth":"\([^"]*\)".*/\1/p')
+TEMP_CRED=$(kubectl -n $NAMESPACE get secret hpcd-registry-cicd-test-tmp -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | sed -n 's/.*"auth":"\([^"]*\)".*/\1/p')
+
+CFG="{\"auths\":{\"$TARGET_REG_URL\":{\"auth\":\"$TARGET_CRED\"}, \"$TEMP_REG_URL\":{\"auth\":\"$TEMP_CRED\"}}}"
+
+cat <<EOY | kubectl apply -f -
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hpcd-registry-cicd-test-integ
+  namespace: $NAMESPACE
+type: kubernetes.io/dockerconfigjson
+data:
+  .dockerconfigjson: $(echo $CFG | base64 -w 0)
+EOY
 ```
 
 ### Step.6 Secret 생성
@@ -142,6 +164,8 @@ https://github.com/tmax-cloud/cicd-operator/blob/master/docs/installation.md 참
         value: <레지스트리 접속 URL>
       - name: TMP_REGISTRY_URL
         value: <임시 레지스트리 URL>
+      - name: REGISTRY_CRED
+        value: hpcd-registry-cicd-test-integ
       - name: APPROVAL_USER
         value: <승인할 유저 이름 e.g., admin@tmax.co.kr>
       - name: APPROVAL_EMAIL

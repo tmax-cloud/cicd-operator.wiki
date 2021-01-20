@@ -14,6 +14,8 @@ spec:
       value: $REGISTRY_URL
     - name: TMP_REGISTRY_URL
       value: $TMP_REGISTRY_URL
+    - name: REGISTRY_CRED
+      value: $REGISTRY_CRED
     - name: APPROVAL_USER
       value: $APPROVAL_USER
     - name: APPROVAL_EMAIL

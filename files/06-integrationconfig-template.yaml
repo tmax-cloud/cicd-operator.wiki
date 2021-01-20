@@ -23,6 +23,10 @@ parameters:
   displayName: TempRegistryUrl
   description: Temporary Registry URL
   required: true
+- name: REGISTRY_CRED
+  displayName: RegistryCredential
+  description: Registry credential secret name
+  required: true
 - name: APPROVAL_USER
   displayName: ApprovalUser
   description: Approval User
@@ -58,8 +62,7 @@ objects:
             name: cicd-test-token
             key: token
     secrets:
-      - name: hpcd-registry-cicd-test
-      - name: hpcd-registry-cicd-test-tmp
+      - name: ${REGISTRY_CRED}
     workspaces:
       - name: s2i
         volumeClaimTemplate:
@@ -157,7 +160,7 @@ objects:
             - name: THRESHOLD
               value: "400"
             - name: CRED_SECRET
-              value: hpcd-registry-cicd-test-tmp
+              value: ${REGISTRY_CRED}
           when:
             branch:
               - master
@@ -196,7 +199,7 @@ objects:
             - name: SIGNER
               value: cicd-test
             - name: DOCKER_SECRET_NAME
-              value: hpcd-registry-cicd-test
+              value: ${REGISTRY_CRED}
           when:
             branch:
               - master
@@ -251,7 +254,7 @@ objects:
                       name  = "cicd-test"
                     }
                     image_pull_secrets {
-                      name = "hpcd-registry-cicd-test"
+                      name = "${REGISTRY_CRED}"
                     }
                   }
                 }
