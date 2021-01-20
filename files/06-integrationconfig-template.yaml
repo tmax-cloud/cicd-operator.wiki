@@ -133,7 +133,7 @@ objects:
             chown -R 1001:0 $(workspaces.cache.path)/.m2/
 
             buildah bud --format docker --storage-driver=vfs -f ./Dockerfile.gen -t $IMAGE_URL -v $(workspaces.cache.path)/.m2/repository:/repo:rw .
-            buildah push --storage-driver=vfs $IMAGE_URL docker://${TMP_REGISTRY_URL}/test:test
+            buildah push --storage-driver=vfs --tls-verify=false $IMAGE_URL docker://${TMP_REGISTRY_URL}/test:test
           workingDir: $(workspaces.s2i.path)/gen-source
           securityContext:
             privileged: true
@@ -172,8 +172,8 @@ objects:
 
             export IMAGE_URL=$(cat $(workspaces.s2i.path)/image-url)
 
-            buildah pull --storage-driver=vfs docker://${TMP_REGISTRY_URL}/test:test
-            buildah push --storage-driver=vfs ${TMP_REGISTRY_URL}/test:test docker://$IMAGE_URL
+            buildah pull --storage-driver=vfs --tls-verify=false docker://${TMP_REGISTRY_URL}/test:test
+            buildah push --storage-driver=vfs --tls-verify=false ${TMP_REGISTRY_URL}/test:test docker://$IMAGE_URL
           securityContext:
             privileged: true
           when:
