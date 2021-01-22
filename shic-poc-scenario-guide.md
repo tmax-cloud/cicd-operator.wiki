@@ -142,6 +142,7 @@ https://github.com/tmax-cloud/cicd-operator/blob/master/docs/installation.md 참
 본 시나리오에서는 `IntegrationConfig`를 생성해 깃 레포지토리에 CI/CD를 설정하고 실제 CI/CD가 진행됨을 보임
 
 ### Step.1 IntegrationConfig 생성
+> 컨테이너 이미지 보안 > CI/CD 워크플로우를 위한 자동화 검사 기능 지원 요건
 1. `ClusterTemplate` 생성
    ```bash
    kubectl apply -f https://raw.githubusercontent.com/wiki/tmax-cloud/cicd-operator/files/06-integrationconfig-template.yaml
@@ -211,6 +212,7 @@ https://github.com/tmax-cloud/cicd-operator/blob/master/docs/installation.md 참
 
 ### Step.9 이미지 사인/스캔 결과 확인
 - 이미지 스캔 : Kibana 접속해  로그 확인
+   > 컨테이너 이미지 보안 > 전체 또는 개별 이미지에 대한 취약점 검사 기능 제공 요건
 - 이미지 사인 : HyperCloud > Image > Registry > Repository 확인
 
 ### Step.10 Deployment 생성 확인
