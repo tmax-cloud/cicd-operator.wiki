@@ -215,6 +215,14 @@ objects:
             export IMAGE_URL=$(cat $(workspaces.s2i.path)/image-url)
 
             cat <<EOT > deploy.tf
+            terraform {
+              required_providers {
+                kubernetes = {
+                  source = "hashicorp/kubernetes"
+                  version = "1.13.3"
+                }
+              }
+            }
             provider "kubernetes" {
               load_config_file = false
 
