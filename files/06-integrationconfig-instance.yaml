@@ -20,3 +20,5 @@ spec:
       value: $APPROVAL_USER
     - name: APPROVAL_EMAIL
       value: $APPROVAL_EMAIL
+    - name: ELASTIC_URL
+      value: $ELASTIC_URL

@@ -35,7 +35,45 @@ parameters:
   displayName: ApprovalEmail
   description: Approval Email
   required: true
+- name: ELASTIC_URL
+  displayName: ElasticUrl
+  description: Elastic Search
+  required: true
 objects:
+- apiVersion: tekton.dev/v1beta1
+  kind: Task
+  metadata:
+    name: spotbugs
+  spec:
+    workspaces:
+    - name: source
+    params:
+    - name: warName
+      type: string
+    - name: projectId
+      type: string
+    - name: elasticUrl
+      type: string
+    steps:
+    - name: run-sast
+      image: tmaxcloudck/cicd-util:spotbugs
+      script: |
+        export PR_ID=`echo $(params.projectId)| sed 's/ /-/g'`
+
+        mkdir -p /app
+        mv /spotbugs-plugin/tmax-1.0-SNAPSHOT.jar $SPOTBUGS_HOME/plugin/
+
+        # Run spotbugs
+        spotbugs -output /app/$PR_ID.txt $(workspaces.source.path)/$(params.warName)
+        sh /parse.sh $PR_ID-`date +%s` /app/$PR_ID.txt shinhan-poc-sast-report-spotbugs> /app/$PR_ID.json
+        cat /app/$PR_ID.json
+
+        # Send to elastic search
+        curl -s -k -X POST -H 'Content-Type: application/json' --data-binary @/app/$PR_ID.json $(params.elasticUrl)/$PR_ID/_bulk
+
+        # Exit
+        FILE_SIZE=$(stat -c%s /app/$PR_ID.txt)
+        exit "$FILE_SIZE"
 - apiVersion: v1
   kind: PersistentVolumeClaim
   metadata:
@@ -79,10 +117,33 @@ objects:
     jobs:
       preSubmit:
         - name: unit-test
-          image: maven:3.6.3-openjdk-16-slim
+          image: maven:3.6.3-jdk-8-slim
           script: |
             mkdir -p $(workspaces.cache.path)/.m2/repository
-            mvn -Dmaven.repo.local=$(workspaces.cache.path)/.m2/repository test
+            mvn -Dmaven.repo.local=$(workspaces.cache.path)/.m2/repository test package
+
+            cp target/TomcatMavenApp-2.0.war $(workspaces.s2i.path)/TomcatMavenApp-2.0.war
+          when:
+            branch:
+              - master
+        - name: spotbugs
+          tektonTask:
+            taskRef:
+              local:
+                name: spotbugs
+                kind: Task
+            params:
+              - name: warName
+                stringVal: TomcatMavenApp-2.0.war
+              - name: projectId
+                stringVal: test-project
+              - name: elasticUrl
+                stringVal: ${ELASTIC_URL}
+            workspaces:
+              - name: source
+                workspace: s2i
+          after:
+            - unit-test
           when:
             branch:
               - master
