@@ -255,6 +255,10 @@ Approval 결과 이메일이 Merge를 클릭한 유저의 Keycloak ID (~~@tmax.c
 - HyperCloud > Network > Service 중 `cicd-test`의 NodePort 확인
 - 브라우저로 접속해 동작 확인 (e.g., `http://노드IP:NodePort/TomcatMavenApp-2.0/`)
 
+### Step.12 ZAP 결과 확인
+- ZAP 태스크 실행 성공 확인
+- Kibana 접속해 Visualize > shinhan-poc-security-zap-table에서 ZAP 결과 확인
+
 ## 원상 복구
 본 시나리오 실행 이후 다시 실행하고 싶은 경우 아래 Step 수행
 

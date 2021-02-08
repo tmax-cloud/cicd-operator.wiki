@@ -321,6 +321,12 @@ objects:
                       image = "$IMAGE_URL"
                       image_pull_policy = "Always"
                       name  = "cicd-test"
+                      readiness_probe {
+                        http_get {
+                          path = "/"
+                          port = 8080
+                        }
+                      }
                     }
                     image_pull_secrets {
                       name = "${REGISTRY_CRED}"
@@ -357,3 +363,32 @@ objects:
               - master
           after:
             - sign
+        - name: zaproxy
+          image: core.harbor.220.90.208.239.nip.io/poc-security/zap-base:latest
+          skipCheckout: true
+          script: |
+            export PROJECT_ID_FOR_FILE=`echo $CI_REPOSITORY| sed 's/\//--/g; s/\./-/g'`
+            export PROJECT_ID=$CI_REPOSITORY
+            export PROJECT_URL="http://cicd-test:8080"
+
+            echo 'PROJECT_ID_FOR_FILE = '$PROJECT_ID_FOR_FILE
+            echo 'PROJECT_URL = '$PROJECT_URL
+
+            zap.sh -cmd -newsession $PROJECT_ID_FOR_FILE
+            zap.sh -cmd -session /home/zap/.ZAP_D/session/$PROJECT_ID_FOR_FILE -quickurl $PROJECT_URL -quickout /home/zap/parse/$PROJECT_ID_FOR_FILE.xml -cmd
+
+            cd /home/zap/parse
+            chmod 755 $PROJECT_ID_FOR_FILE.xml
+            cat $PROJECT_ID_FOR_FILE.xml
+
+            ./parser.py $PROJECT_ID-`date +%s` $PROJECT_ID_FOR_FILE
+
+            chmod 755 $PROJECT_ID_FOR_FILE.json
+            cat $PROJECT_ID_FOR_FILE.json
+
+            curl --location --request POST "http://opendistro-els.efk:9200/_bulk" --header 'Content-Type:application/json' --data-binary @/home/zap/parse/$PROJECT_ID_FOR_FILE.json
+          when:
+            branch:
+              - master
+          after:
+            - deploy
