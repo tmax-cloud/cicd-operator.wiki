@@ -18,7 +18,7 @@
 - Approval
   - 특정 사용자에게 승인을 요청하는 CRD
 
-## 흐름 (시나리오)
+## 흐름
 1. 사용자가 IntegrationConfig 설정 (GitHub/GitLab 주소 및 access token도 작성)
 2. IntegrationConfig Controller (`/controllers/integrationconfig_controller.go`)가 GitHub/GitLab에 웹훅 주소 자동 등록.
     - 이 주소는 `/webhook/<네임스페이스>/<IntegrationConfig이름>` 형태
