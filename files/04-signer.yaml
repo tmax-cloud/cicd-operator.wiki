@@ -5,7 +5,6 @@ metadata:
 spec:
   description: cicd test
   email: email
-  name: test
   owner: admin
   phone: 010-
   team: ck1-2
